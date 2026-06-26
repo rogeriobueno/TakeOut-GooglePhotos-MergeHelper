@@ -1,0 +1,39 @@
+# Ignore user data exports and logs (Do NOT commit your photos or Takeout JSONs)
+/photos/
+/photos/**
+logs/
+**/logs/
+*.log
+erros.log
+execucao*.log
+errors_*.json
+
+# Common media formats (avoid accidentally committing media files)
+*.heic
+*.HEIC
+*.jpg
+*.jpeg
+*.png
+*.mp4
+*.mov
+*.gif
+*.webp
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor/OS files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Secrets
+.env
+*.pem
+*.key
+id_rsa
+
+.sensitive_backup/
+
+sanitized_logs/
