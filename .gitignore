@@ -37,3 +37,4 @@ id_rsa
 .sensitive_backup/
 
 sanitized_logs/
+/.idea/
