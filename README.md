@@ -1,51 +1,72 @@
-Google Photos Takeout Metadata Applier
+# Google Photos Takeout Metadata Applier
 
-This repository contains a small utility to apply metadata exported by Google Photos (Takeout) back to media files using exiftool.
+Apply metadata exported by Google Photos (Takeout) back to your media files using exiftool.
 
-Overview
+Features
 
-- Script: google_photos_fix.py — scans a folder tree for media files (jpg, heic, mp4, mov, gif, webp) and tries to find the matching JSON files exported by Google Takeout. When found, it calls exiftool to apply GPS, timestamp and basic descriptive metadata.
-- Container: Dockerfile — builds an Ubuntu-based image with exiftool and Python3.
-- Helper: run.sh — builds the Docker image and runs the script (binds the photos directory into the container).
+- Scans a directory tree for media (jpg, heic, png, mp4, mov, gif, webp).
+- Matches Google Takeout per-file JSON metadata and applies GPS, timestamps and descriptions via exiftool.
+- Supports a safe --dry-run mode to preview changes.
+- Comes with a Dockerfile for reproducible runs.
 
-Quick start
+Requirements
 
-Requirements:
-- Docker (if using the provided Dockerfile/run.sh)
-- Or: Python 3.x and exiftool installed on the host PATH
+- Docker (recommended) or
+- Python 3.x and exiftool available on the host PATH
 
-Build and run with Docker (example):
+Quick start — Docker (recommended)
 
-1. Place your Takeout photos folder at /path/to/photos (or any path you prefer).
-2. Build and run (dry-run first):
+1. Place your Takeout export under a folder, e.g. /path/to/photos
 
-   ./run.sh --root /path/to/photos --dry-run
+2. Build and run in dry-run mode (no changes):
 
-3. If the dry-run looks good, run without --dry-run to actually write metadata:
+```bash
+./run.sh --root /path/to/photos --dry-run
+```
 
-   ./run.sh --root /path/to/photos
+3. If the dry-run output looks good, run for real:
 
-Flags
+```bash
+./run.sh --root /path/to/photos
+```
 
---root   Root folder that contains the Takeout export (required)
---log    Optional folder to save logs (default: <root>/logs)
---dry-run
-         Simulate operations without modifying media files. Highly recommended for the first run.
+Quick start — Local (no Docker)
 
-Output
+Install exiftool and run with Python:
 
-Logs are written to <root>/logs by default. The script also writes a JSON file with detailed errors when any items cannot be processed.
+```bash
+# Make sure exiftool is installed and on PATH
+python3 google_photos_fix.py --root /path/to/photos --log /path/to/photos/logs --dry-run
+```
 
-Privacy & sensitive data notice
+Modes
 
-The Takeout export and the script logs may contain personal data, such as:
-- Folder names (album names, contact names) and file names
-- Location/GPS coordinates embedded in metadata
-- Timestamps and other metadata
+- --dry-run: Simulates exiftool commands and prints what would be changed. Use this first.
+- Live run (no --dry-run): Invokes exiftool and overwrites metadata in-place.
 
-Before publishing or pushing this repository publicly, remove or redact any exported logs (the logs/ directory), and avoid committing your actual photos or Takeout JSON files. The repository should only contain the script, Dockerfile, and non-sensitive examples.
+Logs and outputs
 
-If you want, I can help redact logs (replace personal folder names with placeholders) or generate a CSV of files that are missing JSON metadata.
+- By default logs are written to <root>/logs. A JSON with detailed errors is produced when items cannot be processed.
+
+Privacy & sensitive data
+
+Google Takeout exports and the generated logs may contain personal data (album/folder names, file names, GPS coordinates, timestamps). Before publishing this repository or pushing it to a public GitHub:
+
+- Do NOT commit your photos, Takeout JSONs, or raw logs.
+- Use .gitignore (included) to block common media and log files.
+- Redact or remove any logs that contain personal folder names or GPS data.
+
+Repository contents
+
+- google_photos_fix.py — main script
+- Dockerfile — container image with exiftool + Python
+- run.sh — helper to build and run the Docker image
+- README.md — this file
+- .gitignore — prevents committing media and logs
+
+Contributing & support
+
+If you need help sanitizing logs or generating a CSV of files missing JSON metadata, open an issue or ask here — helper scripts can be added to assist with redaction and reporting.
 
 License
 
